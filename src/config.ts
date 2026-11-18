@@ -21,7 +21,13 @@ const Env = z
     SKILLS_SOURCE: z.string().default('Iamritupatil/patchline'),
     KEIKI_DEBUG: z.stringbool().default(false),
     ANTHROPIC_API_KEY: optional,
-    // Pricing page requests (no payment gateway yet): emailed to PLAN_REQUEST_TO via Resend.
+    // Access requests and invite emails. Zoho Mail over SMTP when SMTP_USER + SMTP_PASS are set, else Resend.
+    // SMTP_HOST: smtp.zoho.in for India-hosted Zoho accounts (mail.zoho.in), smtp.zoho.com otherwise.
+    SMTP_HOST: z.string().default('smtp.zoho.in'),
+    SMTP_PORT: z.coerce.number().int().positive().default(465),
+    SMTP_USER: optional,
+    /** Zoho app-specific password (Zoho Mail → Security → App passwords), not the login password. */
+    SMTP_PASS: optional,
     RESEND_API_KEY: optional,
     PLAN_REQUEST_TO: z.email().optional().catch(undefined),
     PLAN_REQUEST_FROM: z.string().default('Patchline <onboarding@resend.dev>'),

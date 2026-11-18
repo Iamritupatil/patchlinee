@@ -95,7 +95,7 @@ cd web && npm run build  # static export to web/out (Vercel: Root Directory = we
 
 ## Pricing
 No free self-serve plan. Pay as you go $1.50 per fix incident (1 repo), Indie $29 (3 repos, 25), Team $99 (10 repos, 75), $1.50 per extra incident.
-No payment gateway yet: "Request access" → `POST /api/plan-request` → stored + emailed to `PLAN_REQUEST_TO`; set up by hand, then approve to send the invite link.
+No payment gateway yet: "Request access" → `POST /api/plan-request` → stored + emailed to `PLAN_REQUEST_TO` (Zoho SMTP via `SMTP_USER`/`SMTP_PASS`, Resend fallback); set up by hand, then approve to send the invite link.
 The site names no person: copy says "we" / "the team". Never put a personal name or email in site copy or the repo.
 
 ## Env vars

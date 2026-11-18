@@ -2,6 +2,7 @@
 // we set the plan up by hand (no payment gateway yet), then approve it, which emails a single-use invite link.
 // The requester's email is kept on purpose (we reply to it), but it never goes into logs.
 import { randomUUID } from 'node:crypto'
+import { createTransport, type Transporter } from 'nodemailer'
 import { z } from 'zod'
 import { config } from './config.js'
 import { newToken, sha256 } from './crypto.js'
@@ -60,32 +61,56 @@ export async function savePlanRequest(input: PlanRequestInput): Promise<string> 
   return id
 }
 
-/** Sends one plain-text email through Resend. Returns false (never throws) when not configured or on failure. */
-async function sendEmail(msg: { to: string; replyTo?: string; subject: string; text: string }, ref: string): Promise<boolean> {
-  if (!config.RESEND_API_KEY) {
-    log.warn('email not sent: RESEND_API_KEY missing', { ref })
+type Email = { to: string; replyTo?: string; subject: string; text: string }
+
+// One SMTP connection setup per process, created on first use.
+let smtp: Transporter | undefined
+const smtpTransport = () =>
+  (smtp ??= createTransport({
+    host: config.SMTP_HOST,
+    port: config.SMTP_PORT,
+    secure: config.SMTP_PORT === 465,
+    auth: { user: config.SMTP_USER, pass: config.SMTP_PASS },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  }))
+
+/** Zoho (SMTP) requires the From address to be the signed-in mailbox. */
+const smtpFrom = () => `Patchlinee <${config.SMTP_USER}>`
+
+async function sendViaSmtp(msg: Email) {
+  await smtpTransport().sendMail({ from: smtpFrom(), to: msg.to, replyTo: msg.replyTo, subject: msg.subject, text: msg.text })
+}
+
+async function sendViaResend(msg: Email) {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${config.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      from: config.PLAN_REQUEST_FROM,
+      to: [msg.to],
+      ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
+      subject: msg.subject,
+      text: msg.text,
+    }),
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!res.ok) throw new Error(`resend ${res.status}`)
+}
+
+/** Sends one plain-text email (Zoho SMTP, else Resend). Returns false (never throws) when not configured or on failure. */
+export async function sendEmail(msg: Email, ref: string): Promise<boolean> {
+  const viaSmtp = !!(config.SMTP_USER && config.SMTP_PASS)
+  if (!viaSmtp && !config.RESEND_API_KEY) {
+    log.warn('email not sent: no SMTP_USER/SMTP_PASS or RESEND_API_KEY', { ref })
     return false
   }
   try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${config.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        from: config.PLAN_REQUEST_FROM,
-        to: [msg.to],
-        ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
-        subject: msg.subject,
-        text: msg.text,
-      }),
-      signal: AbortSignal.timeout(10_000),
-    })
-    if (!res.ok) {
-      log.error('email failed', { ref, status: res.status })
-      return false
-    }
+    await (viaSmtp ? sendViaSmtp(msg) : sendViaResend(msg))
     return true
   } catch (err) {
-    log.error('email failed', { ref, err: errMsg(err) })
+    log.error('email failed', { ref, via: viaSmtp ? 'smtp' : 'resend', err: errMsg(err) })
     return false
   }
 }
