@@ -71,6 +71,7 @@ const smtpTransport = () =>
     host: config.SMTP_HOST,
     port: config.SMTP_PORT,
     secure: config.SMTP_PORT === 465,
+    requireTLS: config.SMTP_PORT !== 465, // never send the password before STARTTLS
     auth: { user: config.SMTP_USER, pass: config.SMTP_PASS },
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,

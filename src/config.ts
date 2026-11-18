@@ -24,7 +24,8 @@ const Env = z
     // Access requests and invite emails. Zoho Mail over SMTP when SMTP_USER + SMTP_PASS are set, else Resend.
     // SMTP_HOST: smtp.zoho.in for India-hosted Zoho accounts (mail.zoho.in), smtp.zoho.com otherwise.
     SMTP_HOST: z.string().default('smtp.zoho.in'),
-    SMTP_PORT: z.coerce.number().int().positive().default(465),
+    // 587 (STARTTLS): Maritime times out on 465.
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
     SMTP_USER: optional,
     /** Zoho app-specific password (Zoho Mail → Security → App passwords), not the login password. */
     SMTP_PASS: optional,
