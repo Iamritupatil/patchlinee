@@ -76,7 +76,7 @@ export function Capabilities() {
             <div className={styles.headingDescriptionTop}>
               <h2 className={`t-h2 ${styles.heading}`}>Built for real production bugs.</h2>
               <p className={`t-body1 ${styles.description}`}>
-                Patchline learns your codebase, tests every fix in isolation, and keeps your secrets out of everything it
+                Patchlinee learns your codebase, tests every fix in isolation, and keeps your secrets out of everything it
                 touches.
               </p>
             </div>

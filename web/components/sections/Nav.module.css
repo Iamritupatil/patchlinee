@@ -49,10 +49,29 @@
 
 .logo {
   flex: none;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   height: 100%;
-  aspect-ratio: 5.12;
-  background: url(/images/RlkJ2gfzZ4jl9N79Wgnhiz3IY.png) center / contain no-repeat;
+  text-decoration: none;
+}
+
+.logoMark {
+  flex: none;
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.logoText {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 1;
+  color: var(--dark);
+  white-space: nowrap;
 }
 
 .links {
@@ -111,11 +130,11 @@
 
 .mobileLogo {
   flex: none;
-  display: block;
-  width: 125px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   align-self: stretch;
-  cursor: default;
-  background: url(/images/RlkJ2gfzZ4jl9N79Wgnhiz3IY.png) center / contain no-repeat;
+  text-decoration: none;
 }
 
 .menuTrigger {

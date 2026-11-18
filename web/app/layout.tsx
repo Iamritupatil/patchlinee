@@ -8,8 +8,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 const interTight = Inter_Tight({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-inter-tight" })
 
 export const metadata: Metadata = {
-  title: "Patchline: an on-call engineer in your messages",
+  title: "Patchlinee: an on-call engineer in your messages",
   description: "Your app texts you when it breaks, with two tested fixes. Reply A to ship, without opening a laptop.",
+  icons: { icon: "/images/patchline-mark.png", apple: "/images/patchline-mark.png" },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

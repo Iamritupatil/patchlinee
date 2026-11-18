@@ -4,7 +4,7 @@ import { Check, Copy, MessageCircle, RefreshCw } from "lucide-react"
 import QRCode from "qrcode"
 import { useCallback, useEffect, useState } from "react"
 import { RippleLoader } from "@/components/ui/Loaders"
-import { getStatus, newPhoneCode, newPrompt, signup, type Signup, type Status } from "@/lib/patchline-api"
+import { getStatus, InviteError, newPhoneCode, newPrompt, signup, type Signup, type Status } from "@/lib/patchline-api"
 import styles from "./Connect.module.css"
 
 const STORAGE_KEY = "patchline.connect.v2"
@@ -28,6 +28,31 @@ const save = (s: Signup | null) => {
   }
 }
 
+/** True when this tab already started a setup (so a reload doesn't need the invite again). */
+export const hasSession = () => load() !== null
+
+// One signup per invite, even when React runs the effect twice (dev strict mode): a second call would burn
+// the single-use invite and fail. Cleared on failure so "Try again" really retries.
+let inflight: { invite: string; promise: Promise<Signup> } | null = null
+function signupOnce(invite: string): Promise<Signup> {
+  if (inflight?.invite !== invite) {
+    const promise = signup(invite).catch((err: unknown) => {
+      inflight = null
+      throw err
+    })
+    inflight = { invite, promise }
+  }
+  return inflight.promise
+}
+
+/** Drop the invite from the address bar once used: it is single-use, and reloads resume from this tab's session. */
+const clearInviteFromUrl = () => {
+  const url = new URL(window.location.href)
+  if (!url.searchParams.has("invite")) return
+  url.searchParams.delete("invite")
+  window.history.replaceState(null, "", url.pathname + url.search + url.hash)
+}
+
 /** "+17796251378" → "+1 (779) 625-1378"; other countries stay as sent. */
 const formatPhone = (n: string) => n.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1 ($1) $2-$3")
 
@@ -40,24 +65,28 @@ async function refreshExpired(s: Signup): Promise<Signup> {
   return { ...s, phone, connect }
 }
 
-export function Connect() {
+export function Connect({ invite }: { invite: string | null }) {
   const [data, setData] = useState<Signup | null>(null)
   const [status, setStatus] = useState<Status | null>(null)
   const [qr, setQr] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [inviteInvalid, setInviteInvalid] = useState(false)
 
   const start = useCallback(async (fresh: boolean) => {
     setError(null)
     try {
       const existing = fresh ? null : load()
-      const s = existing ? await refreshExpired(existing) : await signup()
+      if (!existing && !invite) throw new InviteError()
+      const s = existing ? await refreshExpired(existing) : await signupOnce(invite!)
       save(s)
       setData(s)
+      clearInviteFromUrl()
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t reach Patchline.")
+      if (e instanceof InviteError) setInviteInvalid(true)
+      setError(e instanceof Error ? e.message : "Couldn’t reach Patchlinee.")
     }
-  }, [])
+  }, [invite])
 
   useEffect(() => {
     void start(false)
@@ -108,6 +137,17 @@ export function Connect() {
     }
   }
 
+  if (inviteInvalid && !data) {
+    return (
+      <div className={styles.errorBox} role="alert">
+        <p className="t-body2">This invite link has already been used or has expired. Request access again and we’ll send you a new one.</p>
+        <a className={styles.secondaryButton} href="/connect">
+          <span className="t-button">Request access</span>
+        </a>
+      </div>
+    )
+  }
+
   if (error && !data) {
     return (
       <div className={styles.errorBox} role="alert">
@@ -123,19 +163,19 @@ export function Connect() {
 
   return (
     <div className={styles.steps}>
-      {/* Step 1: the owner texts first. Keiki can only message a phone after it has texted Patchline once. */}
+      {/* Step 1: the owner texts first. Keiki can only message a phone after it has texted Patchlinee once. */}
       <article className={styles.card} aria-labelledby="step-phone">
         <header className={styles.cardHeader}>
           <p className={`t-body2 ${styles.step}`}>01</p>
-          <h2 id="step-phone" className="t-h4">Text Patchline first</h2>
+          <h2 id="step-phone" className="t-h4">Text Patchlinee first</h2>
           <p className="t-body2">
-            Patchline can only text you after you text it once. That one text also links your phone to your app.
+            Patchlinee can only text you after you text it once. That one text also links your phone to your app.
           </p>
         </header>
 
         <div className={styles.phoneStep}>
           <div className={styles.qr}>
-            {qr ? <img src={qr} alt="QR code that opens Messages with your Patchline text" width={180} height={180} /> : <RippleLoader size={32} />}
+            {qr ? <img src={qr} alt="QR code that opens Messages with your Patchlinee text" width={180} height={180} /> : <RippleLoader size={32} />}
           </div>
           <ol className={`t-body2 ${styles.howTo}`}>
             <li>
@@ -143,7 +183,7 @@ export function Connect() {
               <span className={styles.mobileOnly}>Tap the button below.</span>
             </li>
             <li>{data?.phone.smsLink ? "Messages opens with the text already typed." : "Messages opens. Type the text below."}</li>
-            <li>Tap Send. Patchline texts you back.</li>
+            <li>Tap Send. Patchlinee texts you back.</li>
           </ol>
         </div>
 
@@ -172,7 +212,7 @@ export function Connect() {
         <StatusLine
           ok={phoneConnected}
           waiting="Waiting for your text…"
-          success={`Phone connected${status?.owners[0] ? ` (${status.owners[0]})` : ""}. Patchline texted you back.`}
+          success={`Phone connected${status?.owners[0] ? ` (${status.owners[0]})` : ""}. Patchlinee texted you back.`}
         />
       </article>
 
@@ -182,7 +222,7 @@ export function Connect() {
           <p className={`t-body2 ${styles.step}`}>02</p>
           <h2 id="step-code" className="t-h4">Paste this into your coding agent</h2>
           <p className="t-body2">
-            Open your project in Claude Code, Cursor or any coding agent and paste this prompt. It installs Patchline,
+            Open your project in Claude Code, Cursor or any coding agent and paste this prompt. It installs Patchlinee,
             wires up error reporting, and sends a test alert to your phone.
           </p>
         </header>
@@ -201,7 +241,7 @@ export function Connect() {
         <StatusLine
           ok={!!status?.lastEventAt}
           waiting="Waiting for your app’s test alert…"
-          success="Test alert received. You’re all set: Patchline will text you when your app breaks."
+          success="Test alert received. You’re all set: Patchlinee will text you when your app breaks."
         />
       </article>
 

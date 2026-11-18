@@ -11,7 +11,7 @@ const stepsLeft: Step[] = [
 ]
 
 const stepsRight: Step[] = [
-  { step: "03", title: "Reply A", text: "Patchline opens a pull request with that fix. Nothing is merged yet." },
+  { step: "03", title: "Reply A", text: "Patchlinee opens a pull request with that fix. Nothing is merged yet." },
   { step: "04", title: "Reply ship", text: "It merges, and your own CI/CD deploys it. All from your phone." },
 ]
 
@@ -46,7 +46,7 @@ export function OnYourPhone() {
             <div className={styles.headingDescription}>
               <h2 className={`t-h2 ${styles.heading}`}>Here’s how it works on your phone.</h2>
               <p className={`t-body1 ${styles.description}`}>
-                No app to install. Patchline is a contact in iMessage or WhatsApp, and you reply like you’d text a teammate.
+                No app to install. Patchlinee is a contact in iMessage or WhatsApp, and you reply like you’d text a teammate.
               </p>
             </div>
           </div>
@@ -97,7 +97,7 @@ function IPhone() {
         <div className={styles.contact}>
           <div className={styles.avatar} />
           <div className={styles.name}>
-            <p className={styles.contactName}>Patchline</p>
+            <p className={styles.contactName}>Patchlinee</p>
             <ChevronRight size={11} strokeWidth={2} color="rgba(0, 0, 0, 0.4)" />
           </div>
         </div>

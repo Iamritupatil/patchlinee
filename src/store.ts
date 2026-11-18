@@ -82,6 +82,15 @@ const SCHEMA = [
     output_tokens INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (tenant_id, day)
   )`,
+  `CREATE TABLE IF NOT EXISTS plan_requests (
+    id TEXT PRIMARY KEY,
+    plan TEXT NOT NULL,
+    email TEXT NOT NULL,
+    app TEXT,
+    note TEXT,
+    created_at INTEGER NOT NULL,
+    emailed INTEGER NOT NULL DEFAULT 0
+  )`,
 ]
 
 // Columns added after a table first shipped. Idempotent: "duplicate column" is ignored.
@@ -90,6 +99,13 @@ const ADDED_COLUMNS = [
   `ALTER TABLE tenants ADD COLUMN claim_hash TEXT`,
   `ALTER TABLE tenants ADD COLUMN claim_expires INTEGER`,
   `CREATE UNIQUE INDEX IF NOT EXISTS tenants_claim ON tenants(claim_hash)`,
+  // Invite-only access: approving a plan request issues a single-use invite (stored as sha256).
+  `ALTER TABLE plan_requests ADD COLUMN approved_at INTEGER`,
+  `ALTER TABLE plan_requests ADD COLUMN invite_hash TEXT`,
+  `ALTER TABLE plan_requests ADD COLUMN invite_expires INTEGER`,
+  `ALTER TABLE plan_requests ADD COLUMN invite_used_at INTEGER`,
+  `ALTER TABLE plan_requests ADD COLUMN tenant_id TEXT`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS plan_requests_invite ON plan_requests(invite_hash)`,
 ]
 
 const SEEN_TTL_MS = 7 * 24 * 60 * 60 * 1000

@@ -37,7 +37,10 @@ export function MobileNav() {
       transition={open ? openTransition : closeTransition}
     >
       <div className={styles.mobileTop}>
-        <a href="/#hero" className={styles.mobileLogo} aria-label="Patchline home" />
+        <a href="/#hero" className={styles.mobileLogo} aria-label="Patchlinee home">
+          <img src="/images/patchline-mark.png" alt="" className={styles.logoMark} />
+          <span className={styles.logoText}>Patchlinee</span>
+        </a>
         <button
           type="button"
           className={styles.menuTrigger}

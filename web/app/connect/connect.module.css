@@ -26,6 +26,19 @@
   text-align: center;
 }
 
+.requestWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.hint {
+  color: var(--dark-60);
+  text-align: center;
+}
+
 .title,
 .lead {
   text-align: center;

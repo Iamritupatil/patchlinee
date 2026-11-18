@@ -18,12 +18,12 @@ export function Hero() {
               <div className={styles.headingBody}>
                 <RevealHeading text="Your app texts you when it breaks." className={`t-h1 ${styles.heading}`} />
                 <RevealParagraph className={`t-body1 ${styles.body}`}>
-                  Patchline finds the root cause and writes two tested fixes. Reply A to ship, without opening a laptop.
+                  Patchlinee finds the root cause and writes two tested fixes. Reply A to ship, without opening a laptop.
                 </RevealParagraph>
               </div>
               <Appear className={styles.buttonContainer} transition={buttonsAppear}>
                 <Button label="Try the live demo" href="/demo" variant="secondary" icon={false} />
-                <Button label="Connect your app" href="/connect" variant="primary" icon />
+                <Button label="Request access" href="/connect" variant="primary" icon />
               </Appear>
             </div>
           </div>

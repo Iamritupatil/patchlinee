@@ -21,6 +21,14 @@ const Env = z
     SKILLS_SOURCE: z.string().default('Iamritupatil/patchline'),
     KEIKI_DEBUG: z.stringbool().default(false),
     ANTHROPIC_API_KEY: optional,
+    // Pricing page requests (no payment gateway yet): emailed to PLAN_REQUEST_TO via Resend.
+    RESEND_API_KEY: optional,
+    PLAN_REQUEST_TO: z.email().optional().catch(undefined),
+    PLAN_REQUEST_FROM: z.string().default('Patchline <onboarding@resend.dev>'),
+    // Access is invite-only: /api/signup needs an invite from an approved request. Set false only for local dev.
+    INVITE_REQUIRED: z.stringbool().default(true),
+    /** The marketing site, for invite links (`${SITE_URL}/connect?invite=...`). */
+    SITE_URL: z.url().default('http://localhost:3000'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return

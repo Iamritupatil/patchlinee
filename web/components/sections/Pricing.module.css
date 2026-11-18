@@ -1,0 +1,240 @@
+/* Pricing: same section shell as FAQs, cards in the site's tokens. */
+.pricing {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  background: var(--white);
+}
+
+.contentContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 0;
+  min-width: 0;
+  padding: 100px 40px;
+  background: var(--page-bg);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 60px;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.headingTag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+
+.headingDescription {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.heading,
+.description {
+  max-width: 560px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid var(--dark-10);
+  border-radius: 20px;
+  background: var(--white);
+}
+
+.cardHighlight {
+  border: 2px solid var(--primary);
+}
+
+.badge {
+  position: absolute;
+  top: -12px;
+  left: 28px;
+  padding: 4px 10px;
+  border-radius: 1000px;
+  background: var(--primary);
+  color: var(--white);
+}
+
+.cardTop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.blurb {
+  color: var(--body-text-grey);
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.price {
+  line-height: 1;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.check {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 1000px;
+  background: var(--primary);
+  transition: background-color 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.cta:hover {
+  background: var(--primary-dark);
+}
+.cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ctaSecondary {
+  background: transparent;
+  border: 1px solid var(--dark-20);
+}
+.ctaSecondary:hover {
+  background: var(--dark-5);
+}
+.ctaSecondary :global(.t-button) {
+  color: var(--dark);
+}
+
+.custom {
+  margin-top: -36px;
+  text-align: center;
+}
+
+.linkButton {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.requestWrap {
+  width: 100%;
+  max-width: 560px;
+}
+.requestWrap:empty {
+  display: none;
+}
+
+.request {
+  padding: 28px;
+  border: 1px solid var(--dark-10);
+  border-radius: 20px;
+  background: var(--white);
+}
+
+.form,
+.sent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--dark-20);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--dark);
+  font: 400 16px/1.4 var(--font-body);
+  resize: vertical;
+}
+.input:focus {
+  outline: 2px solid var(--primary-20);
+  border-color: var(--primary);
+}
+
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.error {
+  color: var(--orange);
+}
+
+@media (max-width: 1199.98px) {
+  .contentContainer {
+    padding: 60px 40px;
+  }
+  .content {
+    gap: 40px;
+  }
+  .custom {
+    margin-top: -20px;
+  }
+}
+
+@media (max-width: 809.98px) {
+  .contentContainer {
+    padding: 60px 16px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+  }
+}

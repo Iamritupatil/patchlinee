@@ -72,7 +72,7 @@ export function Demo() {
   const push = (from: Message["from"], lines: string[]) =>
     setMessages((m) => [...m, { id: nextId.current++, from, lines }])
 
-  // Patchline "types" for a moment, then the bubble lands.
+  // Patchlinee "types" for a moment, then the bubble lands.
   const say = (lines: string[], typingMs: number, then?: () => void) => {
     setTyping(true)
     later(typingMs, () => {
@@ -237,10 +237,10 @@ export function Demo() {
             )}
 
             <div className={styles.statusRow}>
-              {phase === "working" && <p className="t-label">This app is connected to Patchline. Click Apply to break it.</p>}
+              {phase === "working" && <p className="t-label">This app is connected to Patchlinee. Click Apply to break it.</p>}
               {phase === "broken" && (
                 <p className={`t-label ${styles.badge}`}>
-                  <Zap size={12} strokeWidth={2} aria-hidden /> Error sent to Patchline. Check the phone.
+                  <Zap size={12} strokeWidth={2} aria-hidden /> Error sent to Patchlinee. Check the phone.
                 </p>
               )}
               {phase === "choosing" && (
@@ -293,7 +293,7 @@ export function Demo() {
             <div className={phone.contact}>
               <div className={phone.avatar} />
               <div className={phone.name}>
-                <p className={phone.contactName}>Patchline</p>
+                <p className={phone.contactName}>Patchlinee</p>
                 <ChevronRight size={11} strokeWidth={2} color="rgba(0, 0, 0, 0.4)" />
               </div>
             </div>
@@ -303,7 +303,7 @@ export function Demo() {
                 <p className={phone.timestamp}>{stamp}</p>
               ) : (
                 <p className={`${phone.timestamp} ${styles.empty}`}>
-                  No texts yet. Break the demo app and Patchline texts you here.
+                  No texts yet. Break the demo app and Patchlinee texts you here.
                 </p>
               )}
               {messages.map((m) => (
@@ -328,7 +328,7 @@ export function Demo() {
               ))}
               {typing && (
                 <div className={phone.received}>
-                  <div className={`${phone.bubble} ${styles.typing}`} aria-label="Patchline is typing">
+                  <div className={`${phone.bubble} ${styles.typing}`} aria-label="Patchlinee is typing">
                     <span />
                     <span />
                     <span />
@@ -363,7 +363,7 @@ export function Demo() {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="iMessage"
-                  aria-label="Reply to Patchline"
+                  aria-label="Reply to Patchlinee"
                   maxLength={120}
                 />
                 <button type="submit" className={styles.send} disabled={!draft.trim()} aria-label="Send">

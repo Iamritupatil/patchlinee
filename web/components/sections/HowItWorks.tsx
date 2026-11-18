@@ -17,7 +17,7 @@ export function HowItWorks() {
             <div className={styles.headingDescription}>
               <h2 className={`t-h2 ${styles.heading}`}>From broken to shipped, in 3 texts.</h2>
               <p className={`t-body1 ${styles.description}`}>
-                Connect once. When something breaks, Patchline texts you, finds the cause, and waits for your reply.
+                Connect once. When something breaks, Patchlinee texts you, finds the cause, and waits for your reply.
               </p>
             </div>
           </div>
@@ -33,7 +33,7 @@ export function HowItWorks() {
             <Card
               mediaClass={styles.mediaAlert}
               title="Get a text when it breaks"
-              text="Patchline reads the error, your code, and past incidents, then tells you what broke in plain English."
+              text="Patchlinee reads the error, your code, and past incidents, then tells you what broke in plain English."
             >
               <div className={styles.beam}>
                 <AnimatedBeam
@@ -106,7 +106,7 @@ function PromptCard() {
     <div className={styles.promptCard} aria-hidden>
       <div className={styles.typewriter}>
         <Typewriter
-          text1="Connect Patchline to this app."
+          text1="Connect Patchlinee to this app."
           text2="Send a test alert to my phone."
           text3="Watch my checkout for errors."
           typingSpeed={50}
@@ -159,7 +159,7 @@ function Checklist() {
     <div className={styles.checklist}>
       <div className={styles.agentWorking}>
         <RippleLoader size={32} />
-        <h6 className={`t-h6 ${styles.agentTitle}`}>Patchline working</h6>
+        <h6 className={`t-h6 ${styles.agentTitle}`}>Patchlinee working</h6>
       </div>
       <div className={styles.divider} />
       <ul className={styles.list}>

@@ -10,7 +10,10 @@ export function Nav() {
     <div className={styles.wrapper}>
       <nav className={styles.desktop} aria-label="Main">
         <div className={styles.logoContainer}>
-          <a href="/#hero" className={styles.logo} aria-label="Patchline home" />
+          <a href="/#hero" className={styles.logo} aria-label="Patchlinee home">
+            <img src="/images/patchline-mark.png" alt="" className={styles.logoMark} />
+            <span className={styles.logoText}>Patchlinee</span>
+          </a>
         </div>
         <div className={styles.links}>
           {navLinks.map((l) => (

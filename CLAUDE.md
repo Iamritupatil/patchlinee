@@ -19,7 +19,7 @@ Never replace these with alternatives, even if something else would be easier.
 - **Supermemory** (supermemory.ai): repo index for triage, incident history, recall into fix prompts, "what keeps breaking?". `containerTag = tenant id`.
 
 ## User flow
-1. Website (Framer/Vercel) → **Connect** (no form) → `POST /api/signup` returns the phone step + connect prompt.
+1. Website → **Request access** (invite-only, every plan) → `POST /api/plan-request` → team sets the plan up by hand → `POST /admin/plan-requests/:id/approve` emails a single-use `/connect?invite=pl_inv_…` link (14 days). That page calls `POST /api/signup {invite}` (403 without a valid one; `INVITE_REQUIRED=false` only for local dev) → phone step + connect prompt.
 2. **Phone:** scan QR (`sms:` link) → Messages opens with `start 123456` → Send. Proves ownership, opens the Keiki conversation.
 3. **Code:** paste the short connect prompt into Claude Code/Cursor → `npx skills add <SKILLS_SOURCE> --skill patchline` → `skills/patchline/SKILL.md` drives it: `connect.mjs` swaps the single-use **claim code** for the ingest URL and writes it to `.env` (secret never in chat), copies the fixed reporter template, wires it, `verify.mjs` sends a test → phone buzzes. Fallback: skill served at `/skill/*`.
 4. (For fixes) installs the Patchline GitHub App on one repo.
@@ -59,7 +59,8 @@ src/
   pipeline.ts        per-tenant queue: scrub → dedupe → group → text 1
   messages.ts        text templates
   keiki/             notify.ts (notice), auth.ts (HMAC verify), tools.ts (start + owner tools)
-  api.ts             dashboard API (session bearer)
+  api.ts             dashboard API (session bearer) + POST /api/plan-request (pricing page)
+  planRequests.ts    access requests + invites: store, email via Resend, approve/redeem; GET /admin/plan-requests, POST …/:id/approve
   (Book 3) triage.ts, fixes.ts, sandbox.ts, github.ts, llm.ts, memory.ts, actions.ts
 keiki/               tools.json, agent-instructions.md
 scripts/             send-test-event.ts, register-tools.ts, spike-keiki.ts
@@ -91,6 +92,11 @@ maritime logs patchline -f
 cd web && npm run dev  # site on :3000 (NEXT_PUBLIC_PATCHLINE_API → backend; backend CORS_ORIGINS must include the site)
 cd web && npm run build  # static export to web/out (Vercel: Root Directory = web)
 ```
+
+## Pricing
+No free self-serve plan. Pay as you go $1.50 per fix incident (1 repo), Indie $29 (3 repos, 25), Team $99 (10 repos, 75), $1.50 per extra incident.
+No payment gateway yet: "Request access" → `POST /api/plan-request` → stored + emailed to `PLAN_REQUEST_TO`; set up by hand, then approve to send the invite link.
+The site names no person: copy says "we" / "the team". Never put a personal name or email in site copy or the repo.
 
 ## Env vars
 See `.env.example`. Production requires `KEIKI_API_KEY`, `KEIKI_AGENT_ID`, `KEIKI_WEBHOOK_SECRET`, `ADMIN_TOKEN`.

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { app } from '../src/app.js'
 import { hmacHex } from '../src/crypto.js'
 import { drain } from '../src/pipeline.js'
+import { approveRequest, savePlanRequest } from '../src/planRequests.js'
 import { all, migrate } from '../src/store.js'
 
 const PHONE = '+14155550123'
@@ -28,8 +29,15 @@ let signup: Signup & { ingestKey: string; onboarding: { code: string } }
 const json = (body: unknown) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
 const claimCode = (prompt: string) => /pl_claim_[\w-]+/.exec(prompt)![0]
 
+/** Signup is invite-only: request access, approve it, and return the invite from the link. */
+async function invite() {
+  const id = await savePlanRequest({ plan: 'payg', email: 'dev@example.com' })
+  const approved = await approveRequest(id)
+  return new URL(approved!.link).searchParams.get('invite')!
+}
+
 async function signupAndClaim(appName: string, allowedOrigins: string[] = []) {
-  const res = await app.request('/api/signup', json({}))
+  const res = await app.request('/api/signup', json({ invite: await invite() }))
   expect(res.status).toBe(201)
   const s = (await res.json()) as Signup
   expect(s.connect.prompt).not.toContain('pl_sk_')
@@ -47,7 +55,7 @@ beforeAll(async () => {
 
 describe('claim', () => {
   it('is single use', async () => {
-    const res = await app.request('/api/signup', json({}))
+    const res = await app.request('/api/signup', json({ invite: await invite() }))
     const s = (await res.json()) as Signup
     const token = claimCode(s.connect.prompt)
     expect((await app.request('/api/claim', json({ token }))).status).toBe(200)

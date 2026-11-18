@@ -20,7 +20,7 @@ export function Metrics() {
             <Tag title="Metrics" icon={Activity} />
             <div className={styles.headingDescription}>
               <h2 className={`t-h2 ${styles.heading}`}>From alert to deployed fix, without a laptop.</h2>
-              <p className={`t-body1 ${styles.description}`}>Patchline is built around a few hard numbers.</p>
+              <p className={`t-body1 ${styles.description}`}>Patchlinee is built around a few hard numbers.</p>
             </div>
           </div>
 

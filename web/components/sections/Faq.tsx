@@ -11,7 +11,7 @@ const FAQS: FaqItem[] = [
       "About two minutes. Scan a QR code to verify your phone, paste one prompt into your code editor, and you’ll get a test text.",
   },
   {
-    question: "What apps does Patchline work with?",
+    question: "What apps does Patchlinee work with?",
     answer:
       "Any app that can send an error, in any language or framework. To write fixes, your code needs to be on GitHub.",
   },
@@ -24,13 +24,13 @@ const FAQS: FaqItem[] = [
     answer: "A is the smallest safe patch. B is the more robust fix. Both are tested against your own test suite.",
   },
   {
-    question: "Can Patchline push code without me?",
+    question: "Can Patchlinee push code without me?",
     answer:
-      "No. A or B only opens a pull request. Nothing merges until you reply ship, and Patchline never pushes to your main branch.",
+      "No. A or B only opens a pull request. Nothing merges until you reply ship, and Patchlinee never pushes to your main branch.",
   },
   {
     question: "What if a fix fails its tests?",
-    answer: "Patchline tells you plainly, like “tests ❌ on A”, and never offers to ship a fix that failed.",
+    answer: "Patchlinee tells you plainly, like “tests ❌ on A”, and never offers to ship a fix that failed.",
   },
   {
     question: "Is my code and data safe?",
@@ -39,7 +39,12 @@ const FAQS: FaqItem[] = [
   },
   {
     question: "Does it work on iMessage and WhatsApp?",
-    answer: "Yes. Patchline lives in your messages, so you can reply in plain English, like “fix this, keep it small.”",
+    answer: "Yes. Patchlinee lives in your messages, so you can reply in plain English, like “fix this, keep it small.”",
+  },
+  {
+    question: "How does billing work?",
+    answer:
+      "Patchlinee is invite-only for now, so there’s no card to enter. Request access with the plan you want (pay as you go, Indie or Team) and we’ll set it up by email and send you a private link to connect your app.",
   },
 ]
 
@@ -51,9 +56,9 @@ export function Faq() {
           <div className={styles.headingTag}>
             <Tag title="FAQs" icon={TriangleAlert} />
             <div className={styles.headingDescription}>
-              <h2 className={`t-h2 ${styles.heading}`}>Questions about Patchline, answered.</h2>
+              <h2 className={`t-h2 ${styles.heading}`}>Questions about Patchlinee, answered.</h2>
               <p className={`t-body1 ${styles.description}`}>
-                How Patchline connects to your app, protects your code, and ships fixes.
+                How Patchlinee connects to your app, protects your code, and ships fixes.
               </p>
             </div>
           </div>

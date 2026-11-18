@@ -66,7 +66,7 @@ export function Features() {
               <FeatureCard
                 id={TARGETS[0]}
                 title="Alerts you can actually read"
-                description="No stack-trace soup. Patchline texts you what broke, who it affects, and since when, in under 30 seconds."
+                description="No stack-trace soup. Patchlinee texts you what broke, who it affects, and since when, in under 30 seconds."
                 mockClass={styles.mockSearch}
               >
                 <div className={styles.search}>
@@ -144,7 +144,7 @@ export function Features() {
                   <div className={styles.automating}>
                     {/* Primary token as a literal: it is used as an SVG stroke attribute, where var() doesn't resolve. */}
                     <ArcSpinner color="rgb(1, 43, 255)" size={24} stroke={2} />
-                    <TextWave text="Patchline is opening your pull request" {...WAVE} className={styles.automatingWave} />
+                    <TextWave text="Patchlinee is opening your pull request" {...WAVE} className={styles.automatingWave} />
                   </div>
                   <div className={`${styles.results} ${styles.resultsLight}`}>
                     <Ticker velocity={40} gap={10} className={styles.infoContainer}>
@@ -153,7 +153,7 @@ export function Features() {
                           Fix A is open as a pull request on its own branch. Tests ✅. Reply ship to merge it.
                         </p>
                         <p className={`t-body2 ${styles.infoText}`}>
-                          Changed your mind? Reply B, or just text “keep it smaller” and Patchline rewrites the fix.
+                          Changed your mind? Reply B, or just text “keep it smaller” and Patchlinee rewrites the fix.
                         </p>
                       </div>
                     </Ticker>
@@ -165,7 +165,7 @@ export function Features() {
               <FeatureCard
                 id={TARGETS[3]}
                 title="Nothing ships without you"
-                description="Only phones you’ve verified can act on your app. Nothing merges until you say ship, and Patchline never pushes to your main branch."
+                description="Only phones you’ve verified can act on your app. Nothing merges until you say ship, and Patchlinee never pushes to your main branch."
                 mockClass={styles.mockRoles}
               >
                 <UserRolesCard className={styles.roles} />

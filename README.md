@@ -58,6 +58,15 @@ curl -X POST https://<your-agent>/ingest/<token> \
 - PII and secrets are scrubbed before anything reaches the LLM, a PR, a text, or memory.
 - No `ship` option on a failing PR.
 
+## Pricing
+| Plan | Price | Repos | Fix incidents / month |
+|---|---|---|---|
+| Free | $0 | 1 | 3 |
+| Indie | $29 / month | 3 | 25 |
+| Team | $99 / month | 10 | 75 |
+
+Extra fix incidents are $1.50 each. Patchline is in early access: request a paid plan on the site and we set it up by email.
+
 ## Development
 ```bash
 npm install

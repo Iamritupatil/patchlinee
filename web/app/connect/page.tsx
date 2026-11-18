@@ -1,15 +1,13 @@
 import type { Metadata } from "next"
-import { Plug } from "lucide-react"
-import { Connect } from "@/components/sections/connect/Connect"
 import { Footer } from "@/components/sections/Footer"
 import { Nav } from "@/components/sections/Nav"
-import { Tag } from "@/components/ui/Tag"
 import pageStyles from "../page.module.css"
+import { ConnectGate } from "./ConnectGate"
 import styles from "./connect.module.css"
 
 export const metadata: Metadata = {
-  title: "Connect your app · Patchline",
-  description: "Text Patchline once from your phone, then paste one prompt into your coding agent.",
+  title: "Connect your app · Patchlinee",
+  description: "Request access, then text Patchlinee once from your phone and paste one prompt into your coding agent.",
 }
 
 export default function ConnectPage() {
@@ -19,14 +17,7 @@ export default function ConnectPage() {
       <main className={pageStyles.main}>
         <section id="connect" className={styles.section}>
           <div className={styles.container}>
-            <div className={styles.heading}>
-              <Tag title="Connect" icon={Plug} />
-              <h1 className={`t-h2 ${styles.title}`}>Connect your app in two minutes.</h1>
-              <p className={`t-body1 ${styles.lead}`}>
-                Text Patchline once from your phone, then paste one prompt into your coding agent. That’s the whole setup.
-              </p>
-            </div>
-            <Connect />
+            <ConnectGate />
           </div>
         </section>
       </main>

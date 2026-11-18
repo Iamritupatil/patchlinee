@@ -7,6 +7,7 @@ import { connectPrompt, smsDisplayNumber, smsLink, startText } from './connect.j
 import { listIncidents } from './incidents.js'
 import { log } from './log.js'
 import { enqueue } from './pipeline.js'
+import { emailTeam, InviteCode, linkTenant, PlanRequest, redeemInvite, savePlanRequest } from './planRequests.js'
 import { allow, clientIp } from './ratelimit.js'
 import { maskPhone } from './scrub.js'
 import {
@@ -30,6 +31,8 @@ const Signup = z.object({
   allowedOrigins: z.array(Origin).max(10).default([]),
   /** Browser's `Intl.DateTimeFormat().resolvedOptions().timeZone`, so texts show the owner's local time. */
   timezone: z.string().max(64).optional(),
+  /** Single-use invite from an approved access request (see planRequests.ts). */
+  invite: InviteCode.optional(),
 })
 
 const Claim = z.object({
@@ -53,13 +56,21 @@ export const api = new Hono<Env>()
 
 api.use('*', cors({ origin: corsOrigins, allowHeaders: ['authorization', 'content-type'], maxAge: 600 }))
 
-/** "Connect" button: no form. Returns the phone step (QR) and the connect prompt (copy button). */
+/** Connect page, opened from an invite link. Returns the phone step (QR) and the connect prompt (copy button). */
 api.post('/signup', async (c) => {
   if (!allow(`signup:${clientIp((n) => c.req.header(n))}`, 10, 60 * 60 * 1000)) return c.json({ error: 'rate_limited' }, 429)
   const parsed = Signup.safeParse((await c.req.json().catch(() => ({}))) ?? {})
   if (!parsed.success) return c.json({ error: 'invalid', issues: parsed.error.issues.map((i) => i.message) }, 400)
 
+  // Invite-only: the invite is used up before the app exists, so a link can never make two apps.
+  let requestId: string | null = null
+  if (config.INVITE_REQUIRED) {
+    requestId = parsed.data.invite ? await redeemInvite(parsed.data.invite) : null
+    if (!requestId) return c.json({ error: 'invite_required' }, 403)
+  }
+
   const t = await createTenant(parsed.data.name, parsed.data.allowedOrigins, parsed.data.timezone)
+  if (requestId) await linkTenant(requestId, t.id)
   return c.json(
     {
       tenantId: t.id,
@@ -97,6 +108,19 @@ api.post('/claim', async (c) => {
     phoneConnected,
     phone: phone && phoneStep(phone.code, phone.expiresAt),
   })
+})
+
+/** "Request access" (pricing + connect page). No payments yet: save it, email the team, approve by hand. */
+api.post('/plan-request', async (c) => {
+  if (!allow(`plan:${clientIp((n) => c.req.header(n))}`, 5, 60 * 60 * 1000)) return c.json({ error: 'rate_limited' }, 429)
+  const parsed = PlanRequest.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) return c.json({ error: 'invalid' }, 400)
+  // Honeypot filled: answer like a success so bots learn nothing, store nothing.
+  if (parsed.data.website) return c.json({ ok: true }, 201)
+  const id = await savePlanRequest(parsed.data)
+  log.info('plan request', { id, plan: parsed.data.plan })
+  await emailTeam(id, parsed.data)
+  return c.json({ ok: true }, 201)
 })
 
 api.use('/me/*', async (c, next) => {

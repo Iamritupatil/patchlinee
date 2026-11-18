@@ -7,10 +7,11 @@ import { HowItWorks } from "@/components/sections/HowItWorks"
 import { Metrics } from "@/components/sections/Metrics"
 import { Nav } from "@/components/sections/Nav"
 import { OnYourPhone } from "@/components/sections/OnYourPhone"
+import { Pricing } from "@/components/sections/Pricing"
 import { Security } from "@/components/sections/Security"
 import styles from "./page.module.css"
 
-// Section order matches the Framer home page. Logos, Industries, Pricing and Testimonials are hidden there, so they are not built.
+// Section order matches the Framer home page, plus Pricing (built in code). Logos, Industries and Testimonials are hidden there, so they are not built.
 export default function Home() {
   return (
     <div className={styles.page}>
@@ -23,6 +24,7 @@ export default function Home() {
         <Capabilities />
         <Metrics />
         <Security />
+        <Pricing />
         <Faq />
       </main>
       <Footer />

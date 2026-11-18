@@ -217,7 +217,8 @@
   width: 44px;
   height: 44px;
   border-radius: 100px;
-  background: url(/images/S1AlvJnGzGA7kaS5LikydZvLmg.png) center / cover no-repeat;
+  background: var(--white) url(/images/patchline-mark.png) center / 30px no-repeat;
+  border: 1px solid var(--dark-10);
 }
 
 .name {
