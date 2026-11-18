@@ -47,7 +47,8 @@ The first text is Keiki's join message + `start 123456` (built from `KEIKI_JOIN_
 ```
 src/
   server.ts          boot: migrate + serve
-  app.ts             routes: /health, /ingest, /keiki/tools, /api, /admin/spike/background
+  app.ts             routes: /health, /ingest, /keiki/tools, /api, /skill, /admin
+  admin.ts           admin page at /admin (ADMIN_TOKEN): access requests, approve → invite, test email
   config.ts          env + Zod
   store.ts           libsql client, schema, migrate, markSeen
   crypto.ts          tokens, hashes, HMAC, codes
@@ -86,9 +87,10 @@ npm run build          # tsup → dist/server.js
 npm run event -- <ingestUrl>
 npm run keiki:notice -- +<phone>
 npm run keiki:tools    # register webhook tools (PUBLIC_URL must be public)
-maritime create patchline --repo <url> --public --port 8080
-maritime env set patchline KEY=value --reload
-maritime logs patchline -f
+maritime deploy patchline-api --source github --repo https://github.com/Iamritupatil/patchline --branch main
+maritime env set patchline-api KEY=value   # secret by default; --no-secret for plain values
+maritime env reload patchline-api
+maritime logs patchline-api   # platform events only; app output is not shown
 cd web && npm run dev  # site on :3000 (NEXT_PUBLIC_PATCHLINE_API → backend; backend CORS_ORIGINS must include the site)
 cd web && npm run build  # static export to web/out (Vercel: Root Directory = web)
 ```

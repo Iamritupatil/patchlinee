@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { config } from './config.js'
 import { newToken, sha256 } from './crypto.js'
 import { errMsg, log } from './log.js'
+import { scrub } from './scrub.js'
 import { all, one, run } from './store.js'
 
 export const PLANS = ['payg', 'indie', 'team', 'custom'] as const
@@ -99,20 +100,39 @@ async function sendViaResend(msg: Email) {
   if (!res.ok) throw new Error(`resend ${res.status}`)
 }
 
-/** Sends one plain-text email (Zoho SMTP, else Resend). Returns false (never throws) when not configured or on failure. */
-export async function sendEmail(msg: Email, ref: string): Promise<boolean> {
-  const viaSmtp = !!(config.SMTP_USER && config.SMTP_PASS)
-  if (!viaSmtp && !config.RESEND_API_KEY) {
+export type SendResult = { ok: true; via: 'smtp' | 'resend' } | { ok: false; via: 'smtp' | 'resend' | null; error: string }
+
+/** Sends one plain-text email (Zoho SMTP, else Resend). Never throws; the error is scrubbed (no addresses). */
+export async function trySendEmail(msg: Email, ref: string): Promise<SendResult> {
+  const via = config.SMTP_USER && config.SMTP_PASS ? 'smtp' : config.RESEND_API_KEY ? 'resend' : null
+  if (!via) {
     log.warn('email not sent: no SMTP_USER/SMTP_PASS or RESEND_API_KEY', { ref })
-    return false
+    return { ok: false, via, error: 'Email is not set up: add SMTP_USER and SMTP_PASS (Zoho) on Maritime.' }
   }
   try {
-    await (viaSmtp ? sendViaSmtp(msg) : sendViaResend(msg))
-    return true
+    await (via === 'smtp' ? sendViaSmtp(msg) : sendViaResend(msg))
+    return { ok: true, via }
   } catch (err) {
-    log.error('email failed', { ref, via: viaSmtp ? 'smtp' : 'resend', err: errMsg(err) })
-    return false
+    // nodemailer puts the server's reply (e.g. "535 Authentication Failed") in the message.
+    const error = scrub(errMsg(err)).slice(0, 300)
+    log.error('email failed', { ref, via, err: error })
+    return { ok: false, via, error }
   }
+}
+
+export const sendEmail = async (msg: Email, ref: string) => (await trySendEmail(msg, ref)).ok
+
+/** Admin "Send test email": proves the Zoho login works, and shows the server's reply when it doesn't. */
+export function sendTestEmail(): Promise<SendResult> {
+  if (!config.PLAN_REQUEST_TO) return Promise.resolve({ ok: false, via: null, error: 'PLAN_REQUEST_TO is not set on Maritime.' })
+  return trySendEmail(
+    {
+      to: config.PLAN_REQUEST_TO,
+      subject: 'Patchlinee test email',
+      text: 'Email works. Access requests and invite links will be sent from this mailbox.',
+    },
+    'test-email',
+  )
 }
 
 /** Emails the team. The request is already saved, so a failed email loses nothing (see /admin/plan-requests). */
